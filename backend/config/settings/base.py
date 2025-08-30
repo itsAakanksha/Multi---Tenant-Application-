@@ -17,6 +17,8 @@ DEBUG = config('DEBUG', default=True, cast=bool)
 
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1').split(',')
 
+CORS_ALLOW_ALL_ORIGINS = True
+
 # Application definition
 DJANGO_APPS = [
     'django.contrib.admin',
