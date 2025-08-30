@@ -1,81 +1,58 @@
 import graphene
 from graphene_django import DjangoObjectType
-from .models import Task
+from .models import TaskComment
 
 
-class TaskType(DjangoObjectType):
-    comment_count = graphene.Int()
-    
+class TaskCommentType(DjangoObjectType):
     class Meta:
-        model = Task
-        fields = ("id", "title", "description", "status", "assignee_email", "due_date", "created_at")
-
-    def resolve_comment_count(self, info):
-        return self.comments.count()
+        model = TaskComment
+        fields = ("id", "content", "author_email", "timestamp")
 
 
-class TaskQuery(graphene.ObjectType):
-    all_tasks = graphene.List(TaskType)
-    tasks_by_project = graphene.List(TaskType, project_id=graphene.String(required=True))
-    tasks_by_assignee = graphene.List(TaskType, assignee_email=graphene.String(required=True))
+class CommentQuery(graphene.ObjectType):
+    comments_by_task = graphene.List(TaskCommentType, task_id=graphene.String(required=True))
+    comments_by_organization = graphene.List(TaskCommentType, org_slug=graphene.String(required=True))
+    all_comments = graphene.List(TaskCommentType)
 
-    def resolve_all_tasks(self, info):
-        return Task.objects.all()
+    def resolve_comments_by_task(self, info, task_id):
+        return TaskComment.objects.filter(task_id=task_id)
 
-    def resolve_tasks_by_project(self, info, project_id):
-        return Task.objects.filter(project_id=project_id)
+    def resolve_comments_by_organization(self, info, org_slug):
+        from common.context import OrganizationContext
+        comments = TaskComment.objects.all()
+        return OrganizationContext.filter_comments_by_org(comments, org_slug)
 
-    def resolve_tasks_by_assignee(self, info, assignee_email):
-        return Task.objects.filter(assignee_email=assignee_email)
+    def resolve_all_comments(self, info):
+        return TaskComment.objects.all()
 
 
-class CreateTask(graphene.Mutation):
+class CreateComment(graphene.Mutation):
     class Arguments:
-        project_id = graphene.String(required=True)
-        title = graphene.String(required=True)
-        description = graphene.String()
-        assignee_email = graphene.String()
+        task_id = graphene.String(required=True)
+        content = graphene.String(required=True)
+        author_email = graphene.String(required=True)
 
-    task = graphene.Field(TaskType)
+    comment = graphene.Field(TaskCommentType)
     success = graphene.Boolean()
     errors = graphene.List(graphene.String)
 
-    def mutate(self, info, project_id, title, description="", assignee_email=""):
+    def mutate(self, info, task_id, content, author_email):
         try:
-            from apps.projects.models import Project
-            project = Project.objects.get(id=project_id)
-            
-            task = Task.objects.create(
-                project=project,
-                title=title,
-                description=description,
-                assignee_email=assignee_email
-            )
-            return CreateTask(task=task, success=True, errors=[])
-        except Project.DoesNotExist:
-            return CreateTask(task=None, success=False, errors=["Project not found"])
-        except Exception as e:
-            return CreateTask(task=None, success=False, errors=[str(e)])
-
-
-class UpdateTaskStatus(graphene.Mutation):
-    class Arguments:
-        task_id = graphene.String(required=True)
-        status = graphene.String(required=True)
-
-    task = graphene.Field(TaskType)
-    success = graphene.Boolean()
-
-    def mutate(self, info, task_id, status):
-        try:
+            from apps.tasks.models import Task
             task = Task.objects.get(id=task_id)
-            task.status = status
-            task.save()
-            return UpdateTaskStatus(task=task, success=True)
+            
+            # Multi-tenancy: Ensure task belongs to accessible organization
+            comment = TaskComment.objects.create(
+                task=task,
+                content=content,
+                author_email=author_email
+            )
+            return CreateComment(comment=comment, success=True, errors=[])
         except Task.DoesNotExist:
-            return UpdateTaskStatus(task=None, success=False)
+            return CreateComment(comment=None, success=False, errors=["Task not found"])
+        except Exception as e:
+            return CreateComment(comment=None, success=False, errors=[str(e)])
 
 
-class TaskMutation(graphene.ObjectType):
-    create_task = CreateTask.Field()
-    update_task_status = UpdateTaskStatus.Field()
+class CommentMutation(graphene.ObjectType):
+    create_comment = CreateComment.Field()

@@ -6,32 +6,19 @@ DEBUG = True
 # Allow all hosts in development
 ALLOWED_HOSTS = ['*']
 
-# Development database (same as base for now)
-# You can override here if needed
+# Use PostgreSQL database from base settings
+# (keeping the Docker Compose PostgreSQL configuration)rt *
 
-# GraphQL debug mode
-GRAPHENE['MIDDLEWARE'].append('graphene_django.debug.DjangoDebugMiddleware')
+# Development-specific settings
+DEBUG = True
 
-# Enable Django debug toolbar in development
-INSTALLED_APPS += ['debug_toolbar']
-MIDDLEWARE += ['debug_toolbar.middleware.DebugToolbarMiddleware']
+# Allow all hosts in development
+ALLOWED_HOSTS = ['*']
 
-# Internal IPs for debug toolbar
-INTERNAL_IPS = ['127.0.0.1']
-
-# Logging configuration for development
-LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-        },
-    },
-    'loggers': {
-        'django': {
-            'handlers': ['console'],
-            'level': 'INFO',
-        },
-    },
+# Development database - use SQLite for easier setup
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
 }

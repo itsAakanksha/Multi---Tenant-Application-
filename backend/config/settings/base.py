@@ -79,9 +79,9 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': config('DB_NAME', default='project_management_db'),
-        'USER': config('DB_USER', default='django_user'),
-        'PASSWORD': config('DB_PASSWORD', default='django_password'),
+        'NAME': config('DB_NAME', default='project_management'),
+        'USER': config('DB_USER', default='aakanksha'),
+        'PASSWORD': config('DB_PASSWORD', default='aakanksha_pass123'),
         'HOST': config('DB_HOST', default='localhost'),
         'PORT': config('DB_PORT', default='5432'),
     }
@@ -132,9 +132,6 @@ REST_FRAMEWORK = {
 # GraphQL Configuration
 GRAPHENE = {
     'SCHEMA': 'config.schema.schema',
-    'MIDDLEWARE': [
-        'graphql_jwt.middleware.JSONWebTokenMiddleware',
-    ],
 }
 
 # CORS Configuration
