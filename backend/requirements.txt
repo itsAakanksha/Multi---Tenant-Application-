@@ -1,0 +1,5 @@
+django
+djangorestframework 
+graphene-django 
+psycopg2-binary 
+python-decouple
