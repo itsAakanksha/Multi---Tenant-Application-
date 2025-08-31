@@ -1,5 +1,5 @@
 import graphene
-from apps.organizations.schema import OrganizationQuery, OrganizationMutation
+from apps.organizations.schema import OrganizationQuery
 from apps.projects.schema import ProjectQuery, ProjectMutation
 from apps.tasks.schema import TaskQuery, TaskMutation
 from apps.comments.schema import CommentQuery, CommentMutation
@@ -16,7 +16,6 @@ class Query(
 
 
 class Mutation(
-    OrganizationMutation,
     ProjectMutation,
     TaskMutation,
     CommentMutation,
