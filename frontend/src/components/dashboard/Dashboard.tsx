@@ -1,22 +1,23 @@
 import { useQuery } from '@apollo/client/react';
-import { TrendingUp, Users, Clock, CheckCircle2, AlertCircle, Activity } from 'lucide-react';
+import { TrendUp, People, Clock, TickCircle, Warning2, Activity } from 'iconsax-react';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { GET_PROJECT_STATS, GET_PROJECTS_BY_ORG } from '@/graphql/queries';
 import type { ProjectStats, Project } from '@/types';
+import type { GetProjectStatsResponse, GetProjectsByOrgResponse } from '@/types/graphql';
 
 interface DashboardProps {
   orgSlug: string;
 }
 
 export function Dashboard({ orgSlug }: DashboardProps) {
-  const { data: statsData, loading: statsLoading } = useQuery<{ projectStatistics: ProjectStats }>(GET_PROJECT_STATS, {
+  const { data: statsData, loading: statsLoading } = useQuery<GetProjectStatsResponse>(GET_PROJECT_STATS, {
     variables: { orgSlug },
     skip: !orgSlug,
   });
 
-  const { data: projectsData, loading: projectsLoading } = useQuery<{ projectsByOrganization: Project[] }>(GET_PROJECTS_BY_ORG, {
+  const { data: projectsData, loading: projectsLoading } = useQuery<GetProjectsByOrgResponse>(GET_PROJECTS_BY_ORG, {
     variables: { orgSlug },
     skip: !orgSlug,
   });
@@ -37,7 +38,7 @@ export function Dashboard({ orgSlug }: DashboardProps) {
       title: 'Total Projects',
       value: stats.totalProjects,
       icon: Activity,
-      color: 'text-blue-600',
+      color: '#2563eb',
       bgColor: 'bg-blue-50',
       change: '+12%',
     },
@@ -45,23 +46,23 @@ export function Dashboard({ orgSlug }: DashboardProps) {
       title: 'Active Projects',
       value: stats.activeProjects,
       icon: Clock,
-      color: 'text-orange-600',
+      color: '#ea580c',
       bgColor: 'bg-orange-50',
       change: '+8%',
     },
     {
       title: 'Completed Projects',
       value: stats.completedProjects,
-      icon: CheckCircle2,
-      color: 'text-green-600',
+      icon: TickCircle,
+      color: '#16a34a',
       bgColor: 'bg-green-50',
       change: '+23%',
     },
     {
       title: 'Total Tasks',
       value: stats.totalTasks,
-      icon: Users,
-      color: 'text-purple-600',
+      icon: People,
+      color: '#9333ea',
       bgColor: 'bg-purple-50',
       change: '+15%',
     },
@@ -109,7 +110,7 @@ export function Dashboard({ orgSlug }: DashboardProps) {
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="gap-1">
-            <TrendingUp className="h-3 w-3" />
+            <TrendUp color="#16a34a" className="h-3 w-3" />
             {stats.completionRate.toFixed(1)}% completion rate
           </Badge>
         </div>
@@ -132,7 +133,7 @@ export function Dashboard({ orgSlug }: DashboardProps) {
                   </p>
                 </div>
                 <div className={`p-3 rounded-lg ${stat.bgColor}`}>
-                  <Icon className={`h-6 w-6 ${stat.color}`} />
+                  <Icon color={stat.color} className="h-6 w-6" />
                 </div>
               </div>
             </Card>
@@ -210,7 +211,7 @@ export function Dashboard({ orgSlug }: DashboardProps) {
             ))}
             {projects.length === 0 && (
               <div className="text-center py-8 text-muted-foreground">
-                <AlertCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                <Warning2 color="#f59e0b" className="h-8 w-8 mx-auto mb-2 opacity-50" />
                 <p>No projects found</p>
                 <p className="text-sm">Create your first project to get started</p>
               </div>

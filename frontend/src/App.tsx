@@ -1,13 +1,17 @@
 import { useState } from 'react';
 import { ApolloProvider } from '@apollo/client/react';
 import { apolloClient } from './lib/apollo';
+import { OrganizationProvider } from './components/providers/OrganizationProvider';
 import { Sidebar } from './components/layout/Sidebar';
 import { Dashboard } from './components/dashboard/Dashboard';
 import { ProjectsView } from './components/projects/ProjectsView';
+import { TasksView } from './components/tasks/TasksView';
+import { OrganizationsView } from './components/organizations/OrganizationsView';
+import { TaskCommentsView } from './components/comments/Comments';
 
 function App() {
   const [activeView, setActiveView] = useState('dashboard');
-  const [currentOrg] = useState('test-company'); // In a real app, this would come from auth/context
+  const [currentOrg, setCurrentOrg] = useState('test-company'); // Allow organization switching
 
   const renderContent = () => {
     switch (activeView) {
@@ -16,19 +20,11 @@ function App() {
       case 'projects':
         return <ProjectsView orgSlug={currentOrg} />;
       case 'tasks':
-        return (
-          <div className="p-6">
-            <h1 className="text-3xl font-bold text-gray-900">Tasks</h1>
-            <p className="text-muted-foreground">Task management view coming soon...</p>
-          </div>
-        );
+        return <TasksView orgSlug={currentOrg} />;
       case 'organizations':
-        return (
-          <div className="p-6">
-            <h1 className="text-3xl font-bold text-gray-900">Organizations</h1>
-            <p className="text-muted-foreground">Organization management view coming soon...</p>
-          </div>
-        );
+        return <OrganizationsView />;
+      // case 'comments':
+      //   return <TaskCommentsView orgSlug={currentOrg} />;
       default:
         return <Dashboard orgSlug={currentOrg} />;
     }
@@ -36,16 +32,19 @@ function App() {
 
   return (
     <ApolloProvider client={apolloClient}>
-      <div className="flex h-screen bg-gray-50">
-        <Sidebar 
-          activeView={activeView} 
-          onViewChange={setActiveView}
-          currentOrg={currentOrg}
-        />
-        <main className="flex-1 overflow-y-auto">
-          {renderContent()}
-        </main>
-      </div>
+      <OrganizationProvider requiredOrgSlug={currentOrg}>
+        <div className="flex h-screen bg-gray-50">
+          <Sidebar 
+            activeView={activeView} 
+            onViewChange={setActiveView}
+            currentOrg={currentOrg}
+            onOrgChange={setCurrentOrg}
+          />
+          <main className="flex-1 overflow-y-auto">
+            {renderContent()}
+          </main>
+        </div>
+      </OrganizationProvider>
     </ApolloProvider>
   );
 }

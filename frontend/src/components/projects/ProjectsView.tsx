@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client/react';
-import { Plus, Search, Filter, MoreHorizontal, Calendar, Users, CheckCircle } from 'lucide-react';
+import { Add, SearchNormal1, Filter, More, Calendar, People, TickCircle } from 'iconsax-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { GET_PROJECTS_BY_ORG, CREATE_PROJECT } from '@/graphql/queries';
 import type { Project } from '@/types';
+import type { GetProjectsByOrgResponse, CreateProjectResponse } from '@/types/graphql';
 
 interface ProjectsViewProps {
   orgSlug: string;
@@ -27,16 +28,12 @@ export function ProjectsView({ orgSlug }: ProjectsViewProps) {
     status: 'active' as const,
   });
 
-  interface ProjectsByOrgData {
-    projectsByOrganization: Project[];
-  }
-
-  const { data, loading, refetch } = useQuery<ProjectsByOrgData>(GET_PROJECTS_BY_ORG, {
+  const { data, loading, refetch } = useQuery<GetProjectsByOrgResponse>(GET_PROJECTS_BY_ORG, {
     variables: { orgSlug },
     skip: !orgSlug,
   });
 
-  const [createProject, { loading: creating }] = useMutation(CREATE_PROJECT, {
+  const [createProject, { loading: creating }] = useMutation<CreateProjectResponse>(CREATE_PROJECT, {
     onCompleted: () => {
       setIsCreateDialogOpen(false);
       setNewProject({ name: '', description: '', status: 'active' });
@@ -118,7 +115,7 @@ export function ProjectsView({ orgSlug }: ProjectsViewProps) {
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2">
-              <Plus className="h-4 w-4" />
+              <Add color="#ffffff" className="h-4 w-4" />
               New Project
             </Button>
           </DialogTrigger>
@@ -175,7 +172,7 @@ export function ProjectsView({ orgSlug }: ProjectsViewProps) {
       {/* Filters */}
       <div className="flex items-center gap-4">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <SearchNormal1 color="#9ca3af" className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4" />
           <Input
             placeholder="Search projects..."
             value={searchTerm}
@@ -185,7 +182,7 @@ export function ProjectsView({ orgSlug }: ProjectsViewProps) {
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-[180px]">
-            <Filter className="h-4 w-4 mr-2" />
+            <Filter color="#6b7280" className="h-4 w-4 mr-2" />
             <SelectValue placeholder="Filter by status" />
           </SelectTrigger>
           <SelectContent>
@@ -205,7 +202,7 @@ export function ProjectsView({ orgSlug }: ProjectsViewProps) {
         <Card className="p-12 text-center">
           <div className="max-w-md mx-auto">
             <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Plus className="h-8 w-8 text-gray-400" />
+              <Add color="#9ca3af" className="h-8 w-8" />
             </div>
             <h3 className="text-lg font-semibold text-gray-900 mb-2">No projects found</h3>
             <p className="text-muted-foreground mb-4">
@@ -215,7 +212,7 @@ export function ProjectsView({ orgSlug }: ProjectsViewProps) {
             </p>
             {!searchTerm && statusFilter === 'all' && (
               <Button onClick={() => setIsCreateDialogOpen(true)} className="gap-2">
-                <Plus className="h-4 w-4" />
+                <Add color="#ffffff" className="h-4 w-4" />
                 Create Project
               </Button>
             )}
@@ -242,7 +239,7 @@ export function ProjectsView({ orgSlug }: ProjectsViewProps) {
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                        <MoreHorizontal className="h-4 w-4" />
+                        <More color="#6b7280" className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
@@ -266,7 +263,7 @@ export function ProjectsView({ orgSlug }: ProjectsViewProps) {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between text-sm">
                       <div className="flex items-center gap-1 text-muted-foreground">
-                        <Users className="h-4 w-4" />
+                        <People color="#6b7280" className="h-4 w-4" />
                         Tasks
                       </div>
                       <span className="font-medium">
@@ -285,12 +282,12 @@ export function ProjectsView({ orgSlug }: ProjectsViewProps) {
 
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
                       <div className="flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
+                        <Calendar color="#6b7280" className="h-3 w-3" />
                         Created {new Date(project.createdAt).toLocaleDateString()}
                       </div>
                       {project.completedTasks === project.taskCount && project.taskCount > 0 && (
                         <div className="flex items-center gap-1 text-green-600">
-                          <CheckCircle className="h-3 w-3" />
+                          <TickCircle color="#16a34a" className="h-3 w-3" />
                           Complete
                         </div>
                       )}

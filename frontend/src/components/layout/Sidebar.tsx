@@ -1,41 +1,44 @@
 import { useState } from 'react';
-import { Building2, FolderKanban, ListTodo, BarChart3, Plus, Settings } from 'lucide-react';
+import { Building, Folder, TaskSquare, Chart, ArrowLeft2 } from 'iconsax-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { OrganizationSwitcher } from '@/components/ui/organization-switcher';
 
 interface SidebarProps {
   activeView: string;
   onViewChange: (view: string) => void;
   currentOrg?: string;
+  onOrgChange?: (orgId: string) => void;
 }
 
-export function Sidebar({ activeView, onViewChange, currentOrg }: SidebarProps) {
+export function Sidebar({ activeView, onViewChange, currentOrg, onOrgChange }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
 
   const navigation = [
     {
       name: 'Dashboard',
       id: 'dashboard',
-      icon: BarChart3,
+      icon: Chart,
       badge: null,
     },
     {
       name: 'Projects',
       id: 'projects',
-      icon: FolderKanban,
+      icon: Folder,
       badge: null,
     },
     {
       name: 'Tasks',
       id: 'tasks',
-      icon: ListTodo,
+      icon: TaskSquare,
       badge: null,
     },
+   
     {
       name: 'Organizations',
       id: 'organizations',
-      icon: Building2,
+      icon: Building,
       badge: null,
     },
   ];
@@ -50,10 +53,10 @@ export function Sidebar({ activeView, onViewChange, currentOrg }: SidebarProps) 
         {!collapsed && (
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-              <FolderKanban className="w-4 h-4 text-white" />
+              <Folder color="#ffffff" className="w-4 h-4" />
             </div>
             <div>
-              <h1 className="font-semibold text-gray-900">ProjectFlow</h1>
+              <h1 className="font-semibold text-gray-900">Project Management</h1>
               {currentOrg && (
                 <p className="text-xs text-muted-foreground">{currentOrg}</p>
               )}
@@ -66,9 +69,16 @@ export function Sidebar({ activeView, onViewChange, currentOrg }: SidebarProps) 
           onClick={() => setCollapsed(!collapsed)}
           className="h-8 w-8 p-0"
         >
-          <Settings className="h-4 w-4" />
+          <ArrowLeft2 color="#6b7280" className="h-4 w-4" />
         </Button>
       </div>
+
+      {/* Organization Switcher */}
+      {!collapsed && onOrgChange && (
+        <div className="p-4 border-b border-border">
+          <OrganizationSwitcher onOrgChange={onOrgChange} />
+        </div>
+      )}
 
       {/* Navigation */}
       <nav className="flex-1 p-2">
@@ -88,7 +98,7 @@ export function Sidebar({ activeView, onViewChange, currentOrg }: SidebarProps) 
                 )}
                 onClick={() => onViewChange(item.id)}
               >
-                <Icon className="h-4 w-4 flex-shrink-0" />
+                <Icon color="#6b7280" className="h-4 w-4 flex-shrink-0" />
                 {!collapsed && (
                   <>
                     <span className="flex-1 text-left">{item.name}</span>
@@ -106,14 +116,14 @@ export function Sidebar({ activeView, onViewChange, currentOrg }: SidebarProps) 
       </nav>
 
       {/* Quick Actions */}
-      {!collapsed && (
+      {/* {!collapsed && (
         <div className="p-4 border-t border-border">
           <Button className="w-full gap-2" size="sm">
-            <Plus className="h-4 w-4" />
+            <Add color="#ffffff" className="h-4 w-4" />
             New Project
           </Button>
         </div>
-      )}
+      )} */}
     </div>
   );
 }
