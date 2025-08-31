@@ -1,0 +1,62 @@
+// Mock data for development
+export const mockStats = {
+  totalProjects: 12,
+  activeProjects: 8,
+  completedProjects: 4,
+  totalTasks: 56,
+  completedTasks: 34,
+  completionRate: 60.7,
+};
+
+export const mockProjects = [
+  {
+    id: '1',
+    name: 'Website Redesign',
+    description: 'Complete overhaul of company website with modern design',
+    status: 'active' as const,
+    dueDate: '2024-03-15',
+    createdAt: '2024-01-01T00:00:00Z',
+    taskCount: 15,
+    completedTasks: 8,
+  },
+  {
+    id: '2',
+    name: 'Mobile App Development',
+    description: 'Native iOS and Android app for customer engagement',
+    status: 'active' as const,
+    dueDate: '2024-05-01',
+    createdAt: '2024-01-15T00:00:00Z',
+    taskCount: 24,
+    completedTasks: 12,
+  },
+  {
+    id: '3',
+    name: 'Database Migration',
+    description: 'Migration from legacy system to modern cloud infrastructure',
+    status: 'completed' as const,
+    dueDate: '2024-02-28',
+    createdAt: '2023-12-01T00:00:00Z',
+    taskCount: 8,
+    completedTasks: 8,
+  },
+  {
+    id: '4',
+    name: 'API Integration',
+    description: 'Integration with third-party payment and analytics APIs',
+    status: 'on_hold' as const,
+    dueDate: '2024-04-20',
+    createdAt: '2024-02-01T00:00:00Z',
+    taskCount: 12,
+    completedTasks: 3,
+  },
+  {
+    id: '5',
+    name: 'Security Audit',
+    description: 'Comprehensive security review and vulnerability assessment',
+    status: 'active' as const,
+    dueDate: '2024-03-30',
+    createdAt: '2024-02-15T00:00:00Z',
+    taskCount: 18,
+    completedTasks: 11,
+  },
+];
